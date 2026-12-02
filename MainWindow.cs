@@ -249,7 +249,7 @@ public sealed partial class MainWindow : Window
                 ImGui.OpenPopup("autokinds");
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(config.AutoPost
-                ? "Choose which lines Auto-post sends. An unticked one waits below for Post instead, and so do the lines after it in the same post (so chat gets them in order)."
+                ? "Choose which lines Auto-post sends. An unticked one waits below for Post instead; the ticked lines of the same post still go."
                 : "Which lines Auto-post sends; turn Auto-post on to choose. With it off, every line waits for Post.");
         using var popup = ImRaii.Popup("autokinds");
         if (!popup) return;
