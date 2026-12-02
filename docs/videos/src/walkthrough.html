@@ -17,7 +17,7 @@
       /* clear of the bottom caption */
       .chat-panel { bottom: 96px; }
       .chat-line { opacity: 0; }
-      .mk-window { height: 600px !important; }
+      .world { height: 540px !important; }
     </style>
   </head>
   <body>
@@ -26,15 +26,20 @@
     <div class="video-caption" id="caption"></div>
     <script src="../../screenshots/src/sdr.js"></script>
     <script>
-      // Beats reuse the screenshot scenes (docs/screenshots/src/sdr.js); one caption per beat.
-      const scenes = [
-        { names: ["setup"], start: 0.0, end: 2.9, caption: "Game tab \u2014 pick the venue, add your party; players sit round the circle in turn order" },
-        { names: ["turns", "turnsChat"], start: 2.5, end: 5.4, caption: "Opening rolls pick the starter \u2014 Roll for me sends exactly the command it shows" },
-        { names: ["wrong", "wrongChat"], start: 5.0, end: 7.9, caption: "Wrong number? A [Deathroll] alert, and the roll waits: Accept it or ask for a reroll" },
-        { names: ["pick", "pickChat"], start: 7.5, end: 10.4, caption: "Roll a 0, 1, 69 or 666 to win \u2014 the winner picks who strips and which piece" },
-        { names: ["settings", "world"], start: 10.0, end: 12.9, caption: "World markers: rings and pillars of light in the game world (stand-in shown)" },
-        { names: ["messages", "messagesChat"], start: 12.5, end: 15.0, caption: "Messages \u2014 rules, ad and every game line in your own words" },
+      // Beats reuse the screenshot scenes (docs/screenshots/src/sdr.js); one caption per beat. Eight beats of 2.25 s,
+      // 0.4 s cross-fades, 15 s in all.
+      const STEP = 1.85, LEN = 2.25, END = 15;
+      const beats = [
+        { names: ["setup"], caption: "Game tab \u2014 pick the venue, add players (party, target or Add me); they sit round the circle in turn order" },
+        { names: ["turns", "turnsChat"], caption: "Opening rolls pick the starter \u2014 Roll for me sends exactly the command it shows" },
+        { names: ["wrong", "wrongChat"], caption: "Wrong number? A [Deathroll] alert and one reroll call \u2014 Accept it or Ask for reroll" },
+        { names: ["pick", "pickChat"], caption: "Roll a 0, 1, 69 or 666 to win \u2014 the winner picks who strips and which piece" },
+        { names: ["autopostKinds", "autopostChat", "autopostToast"], caption: "Auto-post the lines you tick; a reminder goes once to chat with a toast, then to Echo every 10 s", popupFor: 1.0 },
+        { names: ["history"], caption: "History \u2014 every game kept, a running tally, and missed or misread rolls fixed in the round in play" },
+        { names: ["settings", "world"], caption: "World markers: rings and pillars of light in the game world (stand-in shown)" },
+        { names: ["messages", "messagesChat"], caption: "Messages \u2014 rules, ad and every game line in your own words, with its {placeholders}" },
       ];
+      const scenes = beats.map((b, i) => ({ ...b, start: +(i * STEP).toFixed(2), end: i === beats.length - 1 ? END : +(i * STEP + LEN).toFixed(2) }));
       const els = scenes.map((s) => {
         const el = document.createElement("div");
         el.className = "scene";
@@ -51,13 +56,17 @@
         scenes.forEach((s, i) => {
           const el = els[i];
           const fin = s.start === 0 ? 1 : ease(clamp((t - s.start) / FADE, 0, 1));
-          const fout = s.end >= 15 ? 1 : ease(clamp((s.end - t) / FADE, 0, 1));
+          const fout = s.end >= END ? 1 : ease(clamp((s.end - t) / FADE, 0, 1));
           el.style.opacity = Math.min(fin, fout);
           el.style.transform = `translateY(${(1 - fin) * 12}px)`;
           // chat lines arrive one by one, as they would in the log
-          el.querySelectorAll(".chat-line").forEach((line, k) => {
+          const lines = [...el.querySelectorAll(".chat-line")];
+          lines.forEach((line, k) => {
             line.style.opacity = clamp((t - s.start - 0.2 - k * 0.2) / 0.2, 0, 1);
           });
+          // the line-kinds checklist is open first, then closes; the toast shows once the chat reminder is in
+          if (s.popupFor) el.querySelectorAll(".popup.kinds").forEach((p) => (p.style.display = t - s.start < s.popupFor ? "" : "none"));
+          el.querySelectorAll(".toast").forEach((x) => (x.style.opacity = clamp((t - s.start - 0.2 - 3 * 0.2) / 0.2, 0, 1)));
           if (t >= s.start + (s.start === 0 ? 0 : FADE / 2)) caption = s.caption;
         });
         SDR.animate(document.body, t);
