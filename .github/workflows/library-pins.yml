@@ -9,11 +9,6 @@ on:
     - cron: '17 * * * *' # hourly
   workflow_dispatch:
 
-permissions:
-  contents: write # push the pin commit
-  issues: write # open or read "Library pin bump blocked" issues
-  actions: write # dispatch Build on the new HEAD
-
 concurrency:
   group: library-pins
   cancel-in-progress: false
@@ -21,7 +16,11 @@ concurrency:
 jobs:
   pins:
     if: github.repository == 'priestkos/StripDeathroll14' # never in the org mirror
-    uses: priestkos/KosLib/.github/workflows/pin-bump.yml@main
+    permissions:
+      contents: write # push the pin commit
+      issues: write # open or read blocked issues
+      actions: write # dispatch Build
+    uses: priestkos/KosLib/.github/workflows/pin-bump.yml@492c68823cf09b039b47a9841256ba4377e7b976 # KosLib main at pin time
     with:
       project: StripDeathroll14.csproj
       test-command: dotnet test StripDeathroll14.Tests/StripDeathroll14.Tests.csproj -c Release
