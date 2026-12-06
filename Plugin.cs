@@ -320,7 +320,7 @@ public sealed class Plugin : IDalamudPlugin
         }
 
         if (roll is not { } r || name is null) return;
-        Host.Receive(Game.Find(name), r.Value, r.Max);
+        Host.ReceiveChat(Game.Find(name), r.Value, r.Max, message.LogKind == XivChatType.RandomNumber);
     }
 
     private void Remind()

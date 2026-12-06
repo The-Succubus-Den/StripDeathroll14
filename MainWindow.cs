@@ -140,6 +140,15 @@ public sealed partial class MainWindow : Window
             if (game.Phase == Phase.Turns && game.Starter is { } top)
                 ImGui.TextColored(ImGuiColors.DalamudYellow, top.Opening is { } o ? $"Highest opening: {top.Name} ({o})." : $"Started by {top.Name} (next after last round's winner).");
             if (plugin.LastAlert is { } alert) Kos.Callout(alert, ImGuiColors.DalamudRed);
+            foreach (var roll in plugin.Host.UnverifiedRolls.ToArray())
+            {
+                ImGui.TextWrapped($"Unverified group chat: {roll.Player.Name} rolled {roll.Value} (out of {roll.Max ?? DeathrollGame.OpeningMax}). Check the game chat before accepting.");
+                ImGui.PushID(roll.GetHashCode());
+                if (ImGui.Button("Confirm roll")) plugin.Host.ConfirmUnverified(roll);
+                ImGui.SameLine();
+                if (ImGui.Button("Discard")) plugin.Host.DiscardUnverified(roll);
+                ImGui.PopID();
+            }
 
             if (game.Pending is { } pending && pending.Player == game.Current)
             {

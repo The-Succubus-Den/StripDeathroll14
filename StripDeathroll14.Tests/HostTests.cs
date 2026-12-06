@@ -53,6 +53,54 @@ internal sealed class Table
 
 public class HostTests
 {
+    [Fact]
+    public void PartyDiceTextDoesNotChangeTheGameBeforeHostConfirmation()
+    {
+        var t = new Table("Ann Lee", "Bo Ray");
+        t.Host.StartRound();
+        var dice = Rolls.ParseDice("Random! 1")!.Value;
+        t.Host.ReceiveChat(t.P("Ann Lee"), dice.Value, dice.Max, systemRoll: false);
+        Assert.Null(t.P("Ann Lee").Opening);
+        Assert.Empty(t.Game.RollLog);
+        var pending = Assert.Single(t.Host.UnverifiedRolls);
+        t.Host.ConfirmUnverified(pending);
+        Assert.Equal(1, t.P("Ann Lee").Opening);
+        Assert.Empty(t.Host.UnverifiedRolls);
+        t.Host.ConfirmUnverified(pending);
+        Assert.Single(t.Game.RollLog);
+    }
+
+    [Fact]
+    public void SystemRollIsAcceptedImmediatelyAndStaleDiceCannotAdvanceANewRound()
+    {
+        var t = new Table("Ann Lee", "Bo Ray");
+        t.Host.StartRound();
+        t.Host.ReceiveChat(t.P("Ann Lee"), 500, null, systemRoll: true);
+        Assert.Equal(500, t.P("Ann Lee").Opening);
+        t.Host.ReceiveChat(t.P("Bo Ray"), 1, null, systemRoll: false);
+        var pending = Assert.Single(t.Host.UnverifiedRolls);
+        t.Host.StartRound();
+        t.Host.ConfirmUnverified(pending);
+        Assert.Null(t.P("Bo Ray").Opening);
+        Assert.Empty(t.Host.UnverifiedRolls);
+    }
+
+    [Fact]
+    public void EarlierTurnDiceCannotBeConfirmedOnLaterTurnWithSameLimit()
+    {
+        var t = Table.InTurns();
+        t.Host.ReceiveChat(t.P("Ann Lee"), 500, null, systemRoll: true);
+        t.Host.ReceiveChat(t.P("Bo Ray"), 500, 500, systemRoll: false);
+        var stale = Assert.Single(t.Host.UnverifiedRolls);
+        t.Host.ReceiveChat(t.P("Bo Ray"), 500, 500, systemRoll: true);
+        t.Host.ReceiveChat(t.P("Cy Fox"), 500, 500, systemRoll: true);
+        t.Host.ReceiveChat(t.P("Ann Lee"), 500, 500, systemRoll: true);
+        Assert.Equal("Bo Ray", t.Game.Current!.Name);
+        var count = t.Game.RollLog.Count;
+        t.Host.ConfirmUnverified(stale);
+        Assert.Equal(count, t.Game.RollLog.Count);
+    }
+
     // A roll the host enters ends the wait exactly as the player's own roll would: the Echo reminders stop and the next
     // player's wait starts fresh (its first reminder in the channel, after the full quiet time).
     [Fact]
