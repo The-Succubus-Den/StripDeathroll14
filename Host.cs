@@ -29,6 +29,10 @@ public sealed class GameHost(DeathrollGame game, Func<HostSettings> settings, Ac
 
     public string? LastAlert { get; private set; }
 
+    public sealed record UnverifiedRoll(Player Player, int Value, int? Max, string TurnId, int? Limit);
+    private readonly List<UnverifiedRoll> unverifiedRolls = [];
+    public IReadOnlyList<UnverifiedRoll> UnverifiedRolls => unverifiedRolls;
+
     private HostSettings S => settings();
     public string CallPrefix => Lines.CallPrefix(S.CallChannel, S.Venue, S.InAlliance);
     public string RollCommand(int? n) => Lines.RollCommand(S.Venue, S.InAlliance, n);
@@ -42,6 +46,7 @@ public sealed class GameHost(DeathrollGame game, Func<HostSettings> settings, Ac
     public void StartRound()
     {
         if (!Game.CanStartRound) return;
+        unverifiedRolls.Clear();
         ClearAlert(); // an alert about the round before (or the one being restarted) is stale now
         Game.StartRound();
         if (Game.Phase == Phase.Opening) Propose((CallKind.RoundStart, Lines.Opening(Game.Round, RollCommand(null), S.Messages)));
@@ -52,6 +57,7 @@ public sealed class GameHost(DeathrollGame game, Func<HostSettings> settings, Ac
     public void NewGame()
     {
         Game.NewGame();
+        unverifiedRolls.Clear();
         ClearAlert();
         wrongRollCalled.Clear();
         wrongRollSent.Clear();
@@ -63,6 +69,7 @@ public sealed class GameHost(DeathrollGame game, Func<HostSettings> settings, Ac
     public void ClearPlayers()
     {
         Game.ClearPlayers();
+        unverifiedRolls.Clear();
         ClearAlert();
         waitingWrongRolls.Clear();
         Proposed.Clear();
@@ -191,6 +198,26 @@ public sealed class GameHost(DeathrollGame game, Func<HostSettings> settings, Ac
     }
 
     // ---- rolls ----
+
+    // Group chat can be typed by a player. Queue it for an explicit host decision, never advance the game here.
+    public void ReceiveChat(Player? player, int value, int? max, bool systemRoll)
+    {
+        if (systemRoll) { Receive(player, value, max); return; }
+        if (player is null || !Game.Players.Contains(player) || player.Out ||
+            !Game.CanEditRolls || !DeathrollGame.IsPossible(value, max)) return;
+        unverifiedRolls.RemoveAll(r => r.TurnId != Game.TurnId || r.Limit != Game.Limit);
+        if (unverifiedRolls.Count >= 24 || unverifiedRolls.Any(r => r.Player == player && r.Value == value && r.Max == max)) return;
+        unverifiedRolls.Add(new(player, value, max, Game.TurnId, Game.Limit));
+    }
+
+    public void DiscardUnverified(UnverifiedRoll roll) => unverifiedRolls.Remove(roll);
+
+    public void ConfirmUnverified(UnverifiedRoll roll)
+    {
+        if (!unverifiedRolls.Remove(roll)) return;
+        if (roll.TurnId != Game.TurnId || roll.Limit != Game.Limit || !Game.Players.Contains(roll.Player)) return;
+        Receive(roll.Player, roll.Value, roll.Max);
+    }
 
     public void Receive(Player? player, int value, int? max)
     {
