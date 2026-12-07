@@ -13,20 +13,19 @@ on:
     - cron: '41 * * * *' # hourly
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
   group: mirror-to-org
   cancel-in-progress: false
 
 jobs:
   mirror:
+    permissions:
+      contents: read
     if: github.repository == 'priestkos/StripDeathroll14'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
