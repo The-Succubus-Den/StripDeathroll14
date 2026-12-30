@@ -8,28 +8,6 @@ A host helper for Strip Deathroll at FFXIV venues: it keeps the turn order, call
 
 > **No support will be provided. This software is to be used as is, without warranty of any kind.**
 
-## Screenshots
-
-These images are **mock-ups** (HTML rendered to PNG). They are not real in-game captures and do not show the actual FFXIV client UI.
-
-| | |
-| --- | --- |
-| ![Setup mock-up](docs/screenshots/01-setup-venue-players.png) | **Setup** — Game tab with the Venue dropdown open (*Private room (yell)* / *Public (party/alliance)*) and four players seated round the circle, *Start round* ready. |
-| ![Your turn mock-up](docs/screenshots/02-turns-roll-for-me.png) | **Your turn** — Public venue: the highest opening `/dice party` roll started, *Roll for me* shows `/dice party 412`, the reminder counts down with *Pause* next to it, and the call waits for *Post*. |
-| ![Wrong roll mock-up](docs/screenshots/03-wrong-roll-alert.png) | **Wrong roll** — a bare `/random` when `/random 532` was due: a red callout in the window that says what became of the reroll call (here Auto-post sent it), the same `[Deathroll]` line in Echo, and *Accept 57* / *Ask for reroll*. |
-| ![Who strips mock-up](docs/screenshots/04-who-strips.png) | **Who strips?** — a 69 wins the round; the winner picks a player (themselves included) and one chip per piece still worn, then *Confirm*. |
-| ![History mock-up](docs/screenshots/05-history.png) | **History** — *Export CSV* and *Clear history*, a row to add a missed roll, the tally over every game, then *Game 2* in play (round 3's rolls with edit and delete buttons, earlier rounds closed under their result) and the finished *Game 1* closed. |
-| ![Messages mock-up](docs/screenshots/06-rules-and-ad.png) | **Messages** — scrolled past the rules and ad texts (posted line by line to Say, in the chat) to the game lines: the *Placeholders* section open with all eight `{keys}`, and each line with its keys, a filled-in example and *Default* (the *Call* line reworded). |
-| ![Settings and world markers mock-up](docs/screenshots/07-settings-world-markers.png) | **Settings** — Reminder (channel, quiet time, the toast and the 10 s Echo follow-ups), World markers with *Pillar opacity*, Window (frosted glass) and Debug; beside it an illustrated stand-in for the rings and pillars of light KosDraw draws in the game world. |
-| ![Auto-post and reminders mock-up](docs/screenshots/08-auto-post-reminders.png) | **Auto-post and reminders** — Auto-post on with *Strip* unticked (*5 of 6 lines*): the win and the next call went out, the strip line waits for *Post*. The player up has not rolled: the first reminder went to chat with a *Waiting on* toast (illustrated) and the later ones to Echo, and their seat ripples. |
-
-## Mock-up video
-
-A short **mock-up** walkthrough (not real gameplay) cross-fades through setup, your turn, a wrong-roll alert, *Who strips?*, Auto-post with its line checklist and a reminder, the History tab, the Settings tab with a world-marker stand-in and the Messages tab with its placeholders, with bottom captions. The gold **Mock-up** label stays visible for the whole clip.
-
-- [mockup-walkthrough.mp4](docs/videos/mockup-walkthrough.mp4) (H.264, 1280×720, ~15 s)
-- [mockup-walkthrough.gif](docs/videos/mockup-walkthrough.gif) (preview)
-
 ## What it does
 
 - **Private or Public** — a dropdown. Private room: calls go to `/y` and players roll `/random N`. Public: calls go to `/p` (or `/a` when you are in an alliance) and players roll `/dice party N` / `/dice alliance N`, so the rolls stay in the group. Group-chat rolls require host confirmation in either mode.
